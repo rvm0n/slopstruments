@@ -1,0 +1,36 @@
+Shitway & Sons 1.0.0
+Brown Note Audio
+
+This is an independent parody of piano plug-ins.
+It has no affiliation with Steinway & Sons.
+
+Close your DAW and extract the ZIP first. Use a DAW that supports VST3
+instruments. These downloads contain only the VST3 version.
+
+macOS 12 or later, Apple Silicon and Intel
+  In Finder, choose Go > Go to Folder and enter
+  ~/Library/Audio/Plug-Ins/VST3/
+  Create the VST3 folder if needed. Copy Shitway and Sons.vst3 into it.
+  The first scan may need an internet connection to check the Apple ticket.
+  Logic Pro and GarageBand require the Audio Unit format.
+
+Windows x64
+  Copy the entire Shitway and Sons.vst3 folder, including its Contents
+  folder, into C:\Program Files\Common Files\VST3\
+  Windows may ask for administrator permission to copy into Program Files.
+  This build is unsigned. Some Windows security settings may block it.
+  If that happens, you can still play the browser version.
+
+Restart your DAW and rescan plug-ins. Add Shitway & Sons by Brown Note Audio
+as an instrument on a MIDI track. Play any note, use CC64 for sustain, or
+click PLAY FÜR ELISE. PANIC! stops all voices and clears the room effect.
+
+To uninstall, close the DAW and remove the copied .vst3 bundle.
+
+License and source
+  This plug-in is free software under AGPL version 3. See LICENSE and Notices.
+  The Source code ZIP beside the downloads includes the build instructions
+  and required JUCE sources. The GitHub Actions artifact contains separate
+  source.zip and juce.zip files. Extract juce.zip inside Shitway-Source
+  for an offline build.
+  https://github.com/rvm0n/slopstruments

@@ -1,0 +1,41 @@
+name: Shitway VST3 for Windows
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Fetch pinned JUCE 8
+        shell: pwsh
+        run: |
+          git clone --quiet --depth 1 --branch 8.0.18-security https://github.com/juce-framework/JUCE.git juce
+          if ((git -C juce rev-parse HEAD) -ne 'e929d107f59a7d14d826236bbe66fcc4ee46fdc8') { throw 'Unexpected JUCE revision' }
+      - name: Configure
+        run: cmake -S . -B build -A x64 -DJUCE_SOURCE:PATH=juce -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded
+      - name: Build plug-in and test host
+        run: cmake --build build --config Release --target Shitway_VST3 ScreenTest --parallel 3
+      - name: Test VST3 loading, MIDI, pedal, state and editor
+        run: ctest --test-dir build -C Release --output-on-failure
+      - name: Stage tested plug-in
+        shell: pwsh
+        run: |
+          $bundle = 'build/Shitway_artefacts/Release/VST3/Shitway and Sons.vst3'
+          if (!(Test-Path "$bundle/Contents/x86_64-win/Shitway and Sons.vst3")) { throw 'No x64 VST3' }
+          New-Item -ItemType Directory -Path dist
+          Copy-Item -Recurse -Path $bundle, 'Notices', 'INSTALL.txt', 'LICENSE' -Destination dist
+          git archive --prefix=Shitway-Source/ --format=zip -o dist/source.zip HEAD
+          if ($LASTEXITCODE -ne 0) { throw 'Source export failed' }
+          git -C juce archive --prefix=juce/ --format=zip -o ../dist/juce.zip HEAD -- LICENSE.md README.md CMakeLists.txt modules extras/Build
+          if ($LASTEXITCODE -ne 0) { throw 'JUCE export failed' }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Shitway-and-Sons-Windows-x64
+          path: dist/
+          retention-days: 7
+          if-no-files-found: error
